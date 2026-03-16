@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V. Maruthamuthu | Digital ID</title>
+  
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Load React, ReactDOM, Babel, and Framer Motion -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+  <style>
+    body { background-color: #020617; margin: 0; padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    const { motion, AnimatePresence, useMotionValue, useSpring, useTransform } = window.Motion;
+
+    // --- Embedded Icons (Replaces lucide-react for standalone HTML) ---
+    const Icon = ({ d, size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{d}</svg>
+    );
+    const Phone = (p) => <Icon d={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />} {...p} />;
+    const Mail = (p) => <Icon d={<><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></>} {...p} />;
+    const MessageSquare = (p) => <Icon d={<><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></>} {...p} />;
+    const Globe = (p) => <Icon d={<><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></>} {...p} />;
+    const QrCode = (p) => <Icon d={<><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></>} {...p} />;
+    const Building2 = (p) => <Icon d={<><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></>} {...p} />;
+    const Zap = (p) => <Icon d={<><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></>} {...p} />;
+    const Activity = (p) => <Icon d={<><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></>} {...p} />;
+    const Cpu = (p) => <Icon d={<><rect width="16" height="16" x="4" y="4" rx="2" /><rect width="6" height="6" x="9" y="9" rx="1" /><path d="M15 2v2" /><path d="M15 20v2" /><path d="M2 15h2" /><path d="M2 9h2" /><path d="M20 15h2" /><path d="M20 9h2" /><path d="M9 2v2" /><path d="M9 20v2" /></>} {...p} />;
+    const ChevronDown = (p) => <Icon d={<><path d="m6 9 6 6 6-6" /></>} {...p} />;
+    const UserPlus = (p) => <Icon d={<><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></>} {...p} />;
+    const Download = (p) => <Icon d={<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></>} {...p} />;
+    const Info = (p) => <Icon d={<><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></>} {...p} />;
+    const Smartphone = (p) => <Icon d={<><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></>} {...p} />;
+    const ExternalLink = (p) => <Icon d={<><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></>} {...p} />;
+    const X = (p) => <Icon d={<><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>} {...p} />;
+    const CheckCircle2 = (p) => <Icon d={<><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></>} {...p} />;
+    const Share2 = (p) => <Icon d={<><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></>} {...p} />;
+
+    // --- MAIN APP COMPONENT ---
+    const App = () => {
+      const [isCopied, setIsCopied] = useState(false);
+      const [showQR, setShowQR] = useState(false);
+      const [activeTab, setActiveTab] = useState('official');
+      const [logoError, setLogoError] = useState(false);
+      const [currentTime, setCurrentTime] = useState(new Date());
+      const [showExpertise, setShowExpertise] = useState(false);
+
+      const x = useMotionValue(0);
+      const y = useMotionValue(0);
+      const mouseXSpring = useSpring(x);
+      const mouseYSpring = useSpring(y);
+      const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["10deg", "-10deg"]);
+      const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-10deg", "10deg"]);
+
+      const profile = {
+        name: "V. MARUTHAMUTHU",
+        credentials: "M.Tech.",
+        title: "Senior Executive Engineer (Electrical)",
+        department: "Maintenance Department / Estate Office",
+        company: "SRM Institute of Science & Technology",
+        mobile: "+919940036027",
+        office: "04427417422",
+        emails: {
+          official: "see.electrical@srmist.edu.in",
+          personal: "maruthu787@gmail.com"
+        },
+        website: "www.srmist.edu.in",
+        address: "SRM Nagar, Kattankulathur - 603203, Tamil Nadu, India",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/en/f/fe/SRM_Institute_of_Science_and_Technology_logo.png" 
+      };
+
+      useEffect(() => {
+        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+        return () => clearInterval(timer);
+      }, []);
+
+      const handleMouseMove = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        x.set((e.clientX - rect.left) / rect.width - 0.5);
+        y.set((e.clientY - rect.top) / rect.height - 0.5);
+      };
+
+      const handleMouseLeave = () => { x.set(0); y.set(0); };
+
+      const handleSaveContact = () => {
+        const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${profile.name}\nORG:${profile.company};${profile.department}\nTITLE:${profile.title}\nTEL;TYPE=CELL,VOICE:${profile.mobile}\nTEL;TYPE=WORK,VOICE:${profile.office}\nEMAIL;TYPE=WORK,INTERNET:${profile.emails.official}\nEMAIL;TYPE=HOME,INTERNET:${profile.emails.personal}\nURL:${profile.website}\nADR;TYPE=WORK,POSTAL,PARCEL:;;SRM Nagar;Kattankulathur;Tamil Nadu;603203;India\nEND:VCARD`;
+        const blob = new Blob([vcard], { type: 'text/vcard' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `${profile.name.replace(/\s+/g, '_')}.vcf`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+
+      const copyToClipboard = (text) => {
+        const el = document.createElement('textarea');
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        setIsCopied(true);
+        setTimeout(() => setIsCopied(false), 2000);
+      };
+
+      const handleShare = async () => {
+        if (navigator.share) {
+          try { await navigator.share({ title: profile.name, text: `${profile.name} - ${profile.title}`, url: window.location.href }); } 
+          catch (err) { copyToClipboard(window.location.href); }
+        } else { copyToClipboard(window.location.href); }
+      };
+
+      return (
+        <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-blue-500/30 overflow-x-hidden pb-24 relative perspective-[1000px]">
+          <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+            <motion.div 
+              animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+              className="absolute -top-[50%] -left-[50%] w-[200%] h-[200%] bg-[conic-gradient(from_0deg_at_50%_50%,rgba(15,23,42,1),rgba(30,58,138,0.3),rgba(88,28,135,0.2),rgba(15,23,42,1))] opacity-60"
+            />
+            {[...Array(20)].map((_, i) => (
+              <motion.div
+                key={`node-${i}`} className="absolute w-1 h-1 bg-cyan-400 rounded-full blur-[1px]"
+                initial={{ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, opacity: 0 }}
+                animate={{ y: [null, Math.random() * -300 - 100], opacity: [0, 0.8, 0], scale: [1, 2, 1] }}
+                transition={{ duration: Math.random() * 5 + 5, repeat: Infinity, delay: Math.random() * 5 }}
+              />
+            ))}
+            <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-[120px] mix-blend-screen" />
+            <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-indigo-600/20 rounded-full blur-[120px] mix-blend-screen" />
+          </div>
+
+          <main className="relative z-10 max-w-md mx-auto px-5 pt-8">
+            <div className="flex flex-col items-center mb-10">
+              <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 px-4 py-1.5 rounded-full mb-6 shadow-lg shadow-black/50">
+                <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]" />
+                <span className="text-[10px] font-medium tracking-widest uppercase text-zinc-300">
+                  Chennai, IN • {currentTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
+                </span>
+              </motion.div>
+
+              <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1, type: "spring" }} className="bg-white/95 backdrop-blur-xl px-8 py-3 rounded-2xl shadow-[0_0_40px_rgba(37,99,235,0.15)] border border-white/20 relative group">
+                <div className="absolute inset-0 bg-blue-500/10 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                {!logoError ? (
+                  <img src={profile.logoUrl} alt="SRMIST" className="h-14 w-auto object-contain relative z-10" onError={() => setLogoError(true)} />
+                ) : (
+                  <h2 className="text-blue-900 font-black text-2xl tracking-tighter relative z-10">SRMIST</h2>
+                )}
+              </motion.div>
+            </div>
+
+            <motion.div onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }} className="relative rounded-[40px] bg-gradient-to-b from-white/10 to-white/5 border border-white/10 backdrop-blur-2xl p-8 mb-8 shadow-2xl text-center group">
+              <div className="absolute inset-0 rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_0%,rgba(59,130,246,0.15),transparent_50%)] pointer-events-none" />
+              <div style={{ transform: "translateZ(30px)" }} className="relative z-10">
+                <div className="inline-block relative mb-6">
+                  <div className="w-28 h-28 rounded-[38px] bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-[2px] shadow-[0_0_30px_rgba(59,130,246,0.3)]">
+                    <div className="w-full h-full rounded-[36px] bg-[#050505] flex items-center justify-center overflow-hidden relative">
+                       <div className="absolute inset-0 bg-blue-500/10 mix-blend-overlay" />
+                       <span className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white to-blue-200">VM</span>
+                    </div>
+                  </div>
+                  <motion.div animate={{ rotate: [0, 10, -10, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} className="absolute -bottom-1 -right-1 bg-cyan-400 text-black p-2.5 rounded-[18px] border-4 border-[#050505] shadow-lg">
+                    <Activity size={16} className="stroke-[3px]" />
+                  </motion.div>
+                </div>
+                <h1 className="text-3xl font-black text-white mb-2 tracking-tight drop-shadow-md">{profile.name}</h1>
+                <p className="text-cyan-400 font-bold text-[10px] tracking-[0.25em] uppercase mb-1 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]">{profile.title}</p>
+                <p className="text-zinc-400 text-xs font-semibold">{profile.credentials}</p>
+                <div className="mt-6 pt-6 border-t border-white/10 flex flex-col items-center gap-2">
+                   <div className="flex items-center gap-2 text-xs text-zinc-300 bg-white/5 px-4 py-2 rounded-full border border-white/5">
+                     <Building2 size={14} className="text-cyan-400" />
+                     <span className="font-medium tracking-wide">{profile.department}</span>
+                   </div>
+                </div>
+              </div>
+            </motion.div>
+
+            <div className="grid grid-cols-4 gap-3 mb-8">
+              {[
+                { icon: Phone, label: "Call", action: () => window.location.href = `tel:${profile.mobile}`, color: "bg-blue-600 text-white" },
+                { icon: MessageSquare, label: "SMS", action: () => window.location.href = `sms:${profile.mobile}`, color: "bg-indigo-600 text-white" },
+                { icon: Mail, label: "Mail", action: () => window.location.href = `mailto:${profile.emails.official}`, color: "bg-cyan-600 text-white" },
+                { icon: QrCode, label: "QR", action: () => setShowQR(true), color: "bg-zinc-800 text-white border border-white/10" }
+              ].map((btn, i) => (
+                <motion.button key={i} whileTap={{ scale: 0.9 }} onClick={btn.action} className={`relative overflow-hidden flex flex-col items-center gap-2 p-3 rounded-3xl transition-all shadow-xl ${btn.color} group`}>
+                  <div className="absolute inset-0 bg-white/20 translate-y-[100%] group-hover:translate-y-[0%] transition-transform duration-300 ease-out" />
+                  <btn.icon size={22} className="relative z-10" />
+                  <span className="text-[9px] font-black uppercase tracking-wider relative z-10">{btn.label}</span>
+                </motion.button>
+              ))}
+            </div>
+
+            <motion.div className="mb-8 rounded-[32px] bg-white/5 border border-white/10 backdrop-blur-xl overflow-hidden shadow-2xl">
+               <button onClick={() => setShowExpertise(!showExpertise)} className="w-full p-6 flex items-center justify-between text-left">
+                  <div className="flex items-center gap-3">
+                     <div className="p-2 rounded-xl bg-blue-500/20 text-blue-400"><Cpu size={18} /></div>
+                     <div>
+                       <h3 className="text-sm font-bold text-white">Core Competencies</h3>
+                       <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-widest mt-0.5">View Technical Profile</p>
+                     </div>
+                  </div>
+                  <motion.div animate={{ rotate: showExpertise ? 180 : 0 }} className="text-zinc-500"><ChevronDown size={20} /></motion.div>
+               </button>
+               <AnimatePresence>
+                 {showExpertise && (
+                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="px-6 pb-6">
+                     <div className="pt-4 border-t border-white/10 flex flex-wrap gap-2">
+                        {["Electrical Maintenance", "Estate Management", "HVAC Systems", "Power Distribution", "Project Engineering", "Campus Infrastructure"].map((skill, i) => (
+                          <span key={i} className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-xs font-medium text-zinc-300">{skill}</span>
+                        ))}
+                     </div>
+                   </motion.div>
+                 )}
+               </AnimatePresence>
+            </motion.div>
+
+            <div className="space-y-4">
+              <motion.button whileTap={{ scale: 0.98 }} onClick={handleSaveContact} className="relative overflow-hidden w-full p-6 rounded-[32px] bg-white text-black font-black flex items-center justify-between shadow-[0_0_40px_rgba(255,255,255,0.1)] transition-transform group">
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 to-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="flex items-center gap-4 relative z-10 group-hover:text-white transition-colors duration-500">
+                  <div className="bg-zinc-100 group-hover:bg-white/20 p-2 rounded-xl transition-colors"><UserPlus size={24} /></div>
+                  <div className="text-left leading-tight">
+                    <div className="text-sm">Save Contact Card</div>
+                    <div className="text-[10px] opacity-60 font-bold uppercase tracking-widest mt-0.5">Instantly add to phonebook</div>
+                  </div>
+                </div>
+                <Download size={20} className="relative z-10 group-hover:text-white transition-colors duration-500" />
+              </motion.button>
+
+              <div className="bg-white/[0.03] border border-white/10 backdrop-blur-2xl rounded-[32px] p-6 shadow-xl">
+                <div className="flex items-center justify-between mb-8">
+                  <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] flex items-center gap-2"><Info size={12} className="text-blue-500" /> Connection Data</h3>
+                  <div className="flex bg-black/50 p-1.5 rounded-xl border border-white/5">
+                     <button onClick={() => setActiveTab('official')} className={`px-4 py-1.5 text-[9px] font-black rounded-lg transition-all ${activeTab === 'official' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-zinc-500 hover:text-white'}`}>OFFICIAL</button>
+                     <button onClick={() => setActiveTab('direct')} className={`px-4 py-1.5 text-[9px] font-black rounded-lg transition-all ${activeTab === 'direct' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'text-zinc-500 hover:text-white'}`}>DIRECT</button>
+                  </div>
+                </div>
+                <div className="space-y-6">
+                  {[
+                    { icon: Mail, label: "Email Route", val: activeTab === 'official' ? profile.emails.official : profile.emails.personal, color: "text-blue-400", bg: "bg-blue-500/10", action: () => copyToClipboard(activeTab === 'official' ? profile.emails.official : profile.emails.personal) },
+                    { icon: Smartphone, label: activeTab === 'official' ? "Office Comm" : "Mobile Comm", val: activeTab === 'official' ? profile.office : profile.mobile, color: "text-indigo-400", bg: "bg-indigo-500/10", action: () => copyToClipboard(activeTab === 'official' ? profile.office : profile.mobile) },
+                    { icon: Globe, label: "Web Portal", val: profile.website, color: "text-cyan-400", bg: "bg-cyan-500/10", action: () => window.open(`https://${profile.website}`, '_blank') }
+                  ].map((item, idx) => (
+                    <div key={idx} onClick={item.action} className="flex items-center justify-between group cursor-pointer active:scale-95 transition-transform p-2 -mx-2 hover:bg-white/5 rounded-2xl">
+                      <div className="flex items-center gap-4">
+                        <div className={`w-12 h-12 rounded-2xl ${item.bg} flex items-center justify-center ${item.color} group-hover:scale-110 transition-transform`}><item.icon size={20} /></div>
+                        <div>
+                          <div className="text-[9px] font-black text-zinc-500 uppercase mb-0.5 tracking-[0.1em]">{item.label}</div>
+                          <div className="text-sm font-semibold text-zinc-200 truncate max-w-[180px]">{item.val}</div>
+                        </div>
+                      </div>
+                      <ExternalLink size={14} className="text-zinc-600 group-hover:text-white transition-colors" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-16 text-center pb-12">
+               <div className="inline-flex items-center justify-center gap-2 border border-white/10 bg-white/5 px-4 py-2 rounded-full backdrop-blur-md mb-4">
+                 <Zap size={10} className="text-yellow-400" />
+                 <span className="text-[8px] font-black uppercase tracking-[0.3em] text-zinc-400">NFC Transmission Active</span>
+               </div>
+               <p className="text-[9px] font-bold text-zinc-600 uppercase tracking-[0.2em] leading-relaxed">SRMIST Estate Office <br/> Kattankulathur Campus</p>
+            </div>
+
+            <AnimatePresence>
+              {showQR && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-3xl flex items-center justify-center p-6">
+                  <div className="relative w-full max-w-sm bg-gradient-to-b from-zinc-900 to-black border border-white/10 rounded-[40px] p-8 text-center shadow-[0_0_100px_rgba(37,99,235,0.2)]">
+                    <button onClick={() => setShowQR(false)} className="absolute top-6 right-6 w-8 h-8 bg-white/10 rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/20 transition-all"><X size={16} /></button>
+                    <img src={profile.logoUrl} alt="SRM" className="h-10 mx-auto mb-6 opacity-80 mix-blend-screen" />
+                    <h2 className="text-2xl font-black text-white mb-2 tracking-tight">Digital Relay</h2>
+                    <p className="text-xs text-zinc-400 mb-8 px-4">Scan using any smartphone camera to instantly access this profile.</p>
+                    <div className="aspect-square bg-white rounded-[32px] flex items-center justify-center p-6 shadow-[0_0_50px_rgba(255,255,255,0.1)]">
+                      <div className="w-full h-full bg-black rounded-2xl flex items-center justify-center relative"><QrCode size={160} className="text-white" /></div>
+                    </div>
+                    <div className="mt-8 flex justify-center gap-2">
+                       <div className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping" />
+                       <p className="text-[10px] font-black text-cyan-400 tracking-[0.3em] uppercase">Ready to Scan</p>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {isCopied && (
+                <motion.div initial={{ opacity: 0, y: 50, scale: 0.9, x: '-50%' }} animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }} exit={{ opacity: 0, y: 50, scale: 0.9, x: '-50%' }} className="fixed bottom-10 left-1/2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-8 py-4 rounded-full font-black text-xs shadow-[0_10px_40px_rgba(6,182,212,0.4)] z-[200] flex items-center gap-3 border border-white/20">
+                  <CheckCircle2 size={18} /> SECURELY COPIED
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </main>
+        </div>
+      );
+    };
+
+    // Render the App to the screen
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
